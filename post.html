@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mwololu & Sons | Agricultural Solutions</title>
+    <meta name="description" content="" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="post-main">
+      <!-- Populated by JS -->
+    </main>
+
+    <script src="components.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const id = parseInt(params.get("id"), 10);
+      const post = POSTS.find((p) => p.id === id);
+      const main = document.getElementById("post-main");
+
+      if (!post) {
+        document.title = "Article not found | Dr. Green Agronomy";
+        main.innerHTML = `
+      <section class="section">
+        <div class="container">
+          <h1>Article not found</h1>
+          <p>That post doesn't exist. <a href="blog.html">Back to all articles</a>.</p>
+        </div>
+      </section>`;
+      } else {
+        document.title = `${post.title} | Dr. Green Agronomy`;
+        document
+          .querySelector('meta[name="description"]')
+          .setAttribute("content", post.excerpt);
+
+        main.innerHTML = `
+      <article class="section">
+        <div class="container narrow">
+          <a class="back-link" href="blog.html">← All articles</a>
+          <div class="post-hero">${post.image}</div>
+          <div class="post-meta">
+            <time>${formatDate(post.date, true)}</time>
+            <span>·</span>
+            <span>By ${post.author}</span>
+          </div>
+          <h1>${post.title}</h1>
+          <p class="lede">${post.excerpt}</p>
+          <div class="post-content">${post.content}</div>
+          <div class="post-tags">
+            ${post.tags.map((t) => `<span class="tag">#${t}</span>`).join("")}
+          </div>
+        </div>
+      </article>`;
+      }
+
+      mountLayout();
+    </script>
+  </body>
+</html>

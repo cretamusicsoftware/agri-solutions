@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crop Spacing &amp; Yield Estimator | Dr. Green Agronomy</title>
+  <meta name="description" content="Estimate plant population and expected yield from field area, crop type, and spacing.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Tool</span>
+      <h1>Crop spacing &amp; yield estimator</h1>
+      <p class="lede">Enter your field area and crop. Get plant population, recommended spacing, and a rough yield estimate — all instantly, no reload.</p>
+
+      <div class="calc-grid">
+        <div class="calc-form">
+          <label>
+            Field area
+            <div class="input-row">
+              <input type="number" id="area" min="0.1" step="0.1" value="10" required>
+              <select id="unit">
+                <option value="acre">acres</option>
+                <option value="hectare">hectares</option>
+              </select>
+            </div>
+          </label>
+
+          <label>
+            Crop type
+            <select id="crop">
+              <option value="corn">Corn</option>
+              <option value="soybean">Soybean</option>
+              <option value="wheat">Wheat</option>
+              <option value="tomato">Tomato</option>
+              <option value="potato">Potato</option>
+              <option value="lettuce">Lettuce</option>
+            </select>
+          </label>
+
+          <label>
+            Row spacing (cm)
+            <input type="number" id="rowSpacing" min="5" step="1" value="75">
+          </label>
+
+          <label>
+            Plant spacing in-row (cm)
+            <input type="number" id="plantSpacing" min="2" step="1" value="20">
+          </label>
+
+          <button type="button" class="btn btn-primary" onclick="calculate()">Calculate</button>
+        </div>
+
+        <aside class="calc-results" id="results">
+          <h3>Estimate</h3>
+          <dl>
+            <div><dt>Total plants</dt><dd id="r-plants">—</dd></div>
+            <div><dt>Plants / unit area</dt><dd id="r-density">—</dd></div>
+            <div><dt>Estimated yield</dt><dd id="r-yield">—</dd></div>
+            <div><dt>Recommended spacing</dt><dd id="r-recommended">—</dd></div>
+          </dl>
+          <p class="muted">Estimates are field-level approximations. Actual results vary with soil, weather, and management.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="components.js"></script>
+<script>
+  mountLayout();
+
+  // Yield (kg) per plant, rough averages
+  const CROP_DATA = {
+    corn:    { yieldPerPlant: 0.20,  recRow: 75,  recPlant: 18, label: 'Corn' },
+    soybean: { yieldPerPlant: 0.03,  recRow: 38,  recPlant: 5,  label: 'Soybean' },
+    wheat:   { yieldPerPlant: 0.005, recRow: 18,  recPlant: 3,  label: 'Wheat' },
+    tomato:  { yieldPerPlant: 4.50,  recRow: 100, recPlant: 50, label: 'Tomato' },
+    potato:  { yieldPerPlant: 0.90,  recRow: 75,  recPlant: 30, label: 'Potato' },
+    lettuce: { yieldPerPlant: 0.40,  recRow: 30,  recPlant: 25, label: 'Lettuce' },
+  };
+
+  function calculate() {
+    const area         = parseFloat(document.getElementById('area').value) || 0;
+    const unit         = document.getElementById('unit').value;
+    const crop         = document.getElementById('crop').value;
+    const rowSpacing   = parseFloat(document.getElementById('rowSpacing').value) || 0;
+    const plantSpacing = parseFloat(document.getElementById('plantSpacing').value) || 0;
+
+    if (area <= 0 || rowSpacing <= 0 || plantSpacing <= 0) return;
+
+    const sqm         = unit === 'acre' ? area * 4046.86 : area * 10000;
+    const perPlantM2  = (rowSpacing / 100) * (plantSpacing / 100);
+    const totalPlants = Math.floor(sqm / perPlantM2);
+    const data        = CROP_DATA[crop];
+    const totalYieldKg = totalPlants * data.yieldPerPlant;
+    const totalYieldT  = totalYieldKg / 1000;
+    const density      = Math.round(totalPlants / area).toLocaleString();
+    const unitLabel    = unit === 'acre' ? 'acre' : 'ha';
+
+    document.getElementById('r-plants').textContent      = totalPlants.toLocaleString() + ' plants';
+    document.getElementById('r-density').textContent     = density + ' plants / ' + unitLabel;
+    document.getElementById('r-yield').textContent       = totalYieldT.toFixed(2) + ' t  (' + Math.round(totalYieldKg).toLocaleString() + ' kg)';
+    document.getElementById('r-recommended').textContent = data.label + ': ' + data.recRow + ' cm rows × ' + data.recPlant + ' cm in-row';
+  }
+
+  // Run on load with defaults
+  calculate();
+
+  // Live recalc
+  ['area', 'unit', 'crop', 'rowSpacing', 'plantSpacing'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
+    document.getElementById(id).addEventListener('change', calculate);
+  });
+</script>
+</body>
+</html>

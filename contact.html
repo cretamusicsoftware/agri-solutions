@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact | Mwololu & Sons</title>
+    <meta
+      name="description"
+      content="Get in touch about consulting, soil planning, or field visits."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="section">
+        <div class="container two-col">
+          <div>
+            <span class="eyebrow">Contact</span>
+            <h1>Let's talk about your farm.</h1>
+            <p class="lede">
+              Tell me a bit about your operation and what you're trying to
+              figure out. I usually reply within two business days.
+            </p>
+            <ul class="contact-list">
+              <li><strong>Email:</strong> mwololuagrisolutions@gmail.com</li>
+              <li>
+                <strong>Phone:</strong> + (254) 114203806 / + (254) 792512862
+              </li>
+              <li>
+                <strong>Service area:</strong> Kenya &amp;East Africa Region
+              </li>
+            </ul>
+          </div>
+
+          <div class="form-card">
+            <div id="alert-area"></div>
+
+            <form id="contact-form" novalidate>
+              <label
+                >Name
+                <input type="text" id="name" maxlength="100" required />
+              </label>
+              <label
+                >Email
+                <input type="email" id="email" maxlength="180" required />
+              </label>
+              <label
+                >Subject
+                <input type="text" id="subject" maxlength="150" required />
+              </label>
+              <label
+                >Message
+                <textarea
+                  id="message"
+                  rows="6"
+                  maxlength="2000"
+                  required
+                ></textarea>
+              </label>
+              <!-- Honeypot -->
+              <input
+                type="text"
+                id="website"
+                tabindex="-1"
+                autocomplete="off"
+                style="position: absolute; left: -9999px"
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="submitForm()"
+              >
+                Send inquiry
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="components.js"></script>
+    <script>
+      mountLayout();
+
+      function showAlert(type, html) {
+        document.getElementById(
+          "alert-area"
+        ).innerHTML = `<div class="alert alert-${type}">${html}</div>`;
+      }
+
+      function submitForm() {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const subject = document.getElementById("subject").value.trim();
+        const message = document.getElementById("message").value.trim();
+        const honeypot = document.getElementById("website").value.trim();
+
+        const errors = [];
+
+        if (honeypot !== "") errors.push("Spam detected.");
+        if (!name || name.length > 100)
+          errors.push("Please enter your name (max 100 chars).");
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+          errors.push("Please enter a valid email address.");
+        if (!subject || subject.length > 150)
+          errors.push("Please enter a subject (max 150 chars).");
+        if (message.length < 10 || message.length > 2000)
+          errors.push("Message must be between 10 and 2000 characters.");
+
+        if (errors.length) {
+          showAlert(
+            "error",
+            `<strong>Please fix the following:</strong><ul>${errors
+              .map((e) => `<li>${e}</li>`)
+              .join("")}</ul>`
+          );
+          return;
+        }
+
+        // In a real deployment you'd POST to a backend / form service here.
+        // e.g. fetch('https://formspree.io/f/YOUR_ID', { method:'POST', body: new FormData(form) })
+        showAlert(
+          "success",
+          "<strong>Thanks!</strong> Your message was received. I'll be in touch soon."
+        );
+        document.getElementById("contact-form").reset();
+      }
+    </script>
+  </body>
+</html>
